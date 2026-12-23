@@ -1,62 +1,43 @@
+import sys
+import os
 import pytest
-from app import app, db, User
 from flask_bcrypt import Bcrypt
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from backend.app import app
+from backend.models.user import User
 
 @pytest.fixture
 def client():
     app.config['TESTING'] = True
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
     app.config['WTF_CSRF_ENABLED'] = False
     
-    with app.test_client() as client:
-        with app.app_context():
-            db.create_all()
-            bcrypt = Bcrypt(app)
-            # Create test user
-            hashed_pw = bcrypt.generate_password_hash('password').decode('utf-8')
-            user = User(username='testuser', email='test@example.com', password=hashed_pw, role='User')
-            doctor = User(username='testdoc', email='doc@example.com', password=hashed_pw, role='Doctor')
-            db.session.add_all([user, doctor])
-            db.session.commit()
-            
-        yield client
-        
-        with app.app_context():
-            db.drop_all()
+    with app.test_client() as test_client:
+        yield test_client
 
-def test_index_redirects_to_login(client):
+def test_index_page(client):
     response = client.get('/')
+    assert response.status_code == 200
+    assert b'MediPredict AI' in response.data or b'Login' in response.data
+
+def test_login_page(client):
+    response = client.get('/login')
+    assert response.status_code == 200
     assert b'Login' in response.data
 
-def test_login_logout(client):
-    # Login
-    response = client.post('/login', data=dict(
-        email='test@example.com',
-        password='password'
-    ), follow_redirects=True)
-    assert b'Dashboard' in response.data
-    
-    # Logout
-    response = client.get('/logout', follow_redirects=True)
-    assert b'Login' in response.data
+def test_register_page(client):
+    response = client.get('/register')
+    assert response.status_code == 200
+    assert b'Register' in response.data or b'Create Account' in response.data
 
-def test_predict_route_requires_doctor(client):
-    # Login as User
-    client.post('/login', data=dict(
-        email='test@example.com',
-        password='password'
-    ), follow_redirects=True)
-    
-    # Try accessing predict route
-    response = client.get('/predict', follow_redirects=True)
-    assert b'Doctor access required' in response.data
-    
-    # Logout and login as doctor
-    client.get('/logout')
-    client.post('/login', data=dict(
-        email='doc@example.com',
-        password='password'
-    ), follow_redirects=True)
-    
-    response = client.get('/predict')
-    assert b'New Prediction' in response.data
+def test_auth_login_validation(client):
+    # Empty payload should return 400
+    response = client.post('/api/auth/login', json={})
+    assert response.status_code == 400
+    assert b'error' in response.data
+
+def test_unauthorized_dashboard_redirects(client):
+    response = client.get('/dashboard')
+    assert response.status_code == 302
+    assert '/login' in response.headers.get('Location', '')

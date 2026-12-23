@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card card-interactive shadow-lg animate-fade-up">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-3">
+                    <div class="feature-icon-wrapper animate-float">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                </div>
+                <h2 class="text-center mb-1 fw-bold">Sign In to Portal</h2>
+                <p class="text-center text-muted small mb-4">Access clinical diagnostics and patient records</p>
+                <div id="alert-container"></div>
+                <form id="login-form">
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" placeholder="doctor@hospital.org" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg btn-shimmer fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-4 pt-2 border-top border-secondary border-opacity-10">
+                    <p class="mb-2"><a href="{{ url_for('forgot_password_page') }}" class="small">Forgot Password?</a></p>
+                    <p class="mb-0 text-muted small">Don't have an account? <a href="{{ url_for('register') }}" class="fw-bold">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

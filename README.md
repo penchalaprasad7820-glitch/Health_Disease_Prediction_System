@@ -1,59 +1,127 @@
-# Disease Prediction System
+# MediPredict AI - Disease Prediction System
 
-An advanced disease prediction and decision-support system built with Flask, MongoDB Atlas, and Machine Learning.
+Clinical-grade disease risk forecasting powered by Machine Learning, Explainable AI (SHAP & LIME), and automated clinical PDF reporting. Built with Flask, MongoEngine / MongoDB Atlas, and a modular architecture.
+
+---
+
+## Clean Project Architecture
+
+The project is structured with a clear separation between **`backend/`** (server logic, machine learning, and database) and **`frontend/`** (templates, styles, and static assets):
+
+```text
+Disease_prediction_system/
+│
+├── backend/                       # Python Backend (Flask, ML & Database)
+│   ├── app.py                     # Flask application factory & UI route registry
+│   ├── database/
+│   │   ├── __init__.py
+│   │   └── db.py                  # MongoDB Atlas connection & local mock DB persistence
+│   ├── models/                    # MongoEngine Document Schemas
+│   │   ├── __init__.py
+│   │   ├── user.py                # User credentials, roles & OTP fields
+│   │   └── prediction.py          # PredictionHistory, Vitals & Report schemas
+│   ├── routes/                    # REST API Endpoints
+│   │   ├── __init__.py
+│   │   ├── auth_routes.py         # /api/auth (register, login, logout, password OTP)
+│   │   └── prediction_routes.py   # /api/predictions (predict, history, pdf download)
+│   ├── services/                  # Business & Decision Services
+│   │   ├── __init__.py
+│   │   ├── auth_service.py        # LoginManager, admin_required, doctor_required
+│   │   ├── ml_service.py          # Disease inference, SHAP attribution & LIME rules
+│   │   └── pdf_service.py         # Clinical report PDF generation via ReportLab
+│   └── ml_models/                 # Machine Learning Artifacts & Training
+│       ├── saved_models/          # Pickled models (model.pkl, scaler.pkl, etc.)
+│       ├── train_model.py         # Model training pipeline
+│       └── data/                  # Synthetic training datasets
+│
+├── frontend/                      # Client-Side UI Assets
+│   ├── templates/                 # Jinja2 HTML Templates
+│   │   ├── base.html              # Core navigation, responsive navbar & theme picker
+│   │   ├── landing.html           # Welcome & system introduction page (/)
+│   │   ├── login.html             # User login portal (/login)
+│   │   ├── register.html          # New account registration (/register)
+│   │   ├── dashboard.html         # Clinical dashboard with historical patient cases
+│   │   ├── predict.html           # Diagnostic patient intake form (/predict)
+│   │   ├── results.html           # AI diagnosis, SHAP/LIME explainability charts
+│   │   ├── forgot_password.html   # Password reset request (/forgot-password)
+│   │   └── reset_password.html    # OTP verification & password update (/reset-password)
+│   └── static/                    # Static Assets & Generated Outputs
+│       ├── css/style.css          # Design system & dark/light theme styles
+│       ├── js/main.js             # Client interactivity, AJAX APIs & form handling
+│       ├── shap/                  # Generated SHAP feature importance plots
+│       ├── lime/                  # Generated LIME local decision rule plots
+│       └── reports/               # Generated clinical PDF reports & uploaded files
+│
+├── tests/                         # Automated Test Suite (Pytest)
+│   ├── test_app.py                # UI routes & authentication endpoint tests
+│   └── test_password_recovery.py  # OTP password reset & SMTP delivery tests
+│
+├── .env                           # Environment configuration (secrets, DB, mail)
+├── .env.example                   # Environment configuration template
+├── check_db.py                    # Database diagnostic inspection tool
+├── mock_db.json                   # Offline database backup & mock persistence
+├── requirements.txt               # Project dependencies
+└── run.py                         # Single command to launch the full application
+```
+
+---
 
 ## Features
 
-* **Machine Learning Prediction**: Uses an ensemble model (Random Forest, etc.) to predict probabilities of various diseases based on patient vitals and symptoms.
-* **REST APIs**: Clean backend API architecture with Flask and MongoEngine.
-* **MongoDB Atlas Integration**: Securely stores users, patient inputs, predictions, and report references in MongoDB.
-* **SHAP Interpretability**: Generates feature importance charts to explain predictions.
-* **PDF Reports**: Automatically generates and stores downloadable PDF reports.
-* **Secure Authentication**: Flask-Login and Bcrypt for secure user authentication.
+* **Machine Learning Prediction Engine**: Predicts probabilities for diseases (Diabetes, Heart Disease, Respiratory Infection, Liver Disease, Kidney Disease, Breast Cancer, Metabolic Syndrome) from clinical vitals and symptoms.
+* **Explainable AI (XAI)**:
+  * **SHAP (SHapley Additive exPlanations)**: Calculates game-theoretic feature attribution.
+  * **LIME (Local Interpretable Model-agnostic Explanations)**: Identifies local patient decision thresholds.
+* **Clean REST API**: Well-structured endpoints under `/api/auth` and `/api/predictions`.
+* **Database Resiliency**: Connects to MongoDB Atlas when online, with an automatic fallback to a local persistent mock database (`mock_db.json`) if network or TLS errors occur.
+* **Clinical PDF Reports**: Automatically compiles diagnosis, patient vitals, clinical observations, and SHAP/LIME charts into a downloadable PDF report.
+* **Secure Authentication & Recovery**: Flask-Login session management, Bcrypt password hashing, and email OTP-based password recovery.
 
-## Project Structure
-* `models/` - MongoDB database schemas
-* `routes/` - API endpoints (Authentication, Predictions)
-* `controllers/` - Helper logic (e.g., PDF generation)
-* `database/` - MongoDB configuration and initialization
-* `ml_prediction/` - ML prediction scripts and saved models
-* `authentication/` - Flask-Login setup
-* `templates/` - Frontend HTML UI (served by Flask)
-* `static/` - JS, CSS, and output files (reports/shap images)
+---
 
-## Setup Instructions
+## Setup & Running
 
-### 1. Create MongoDB Atlas Database
-1. Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) and create a free account/cluster.
-2. Under "Database Access", create a new database user with a password.
-3. Under "Network Access", allow your IP address (or `0.0.0.0/0` for testing).
-4. Click "Connect" on your cluster, select "Drivers", and copy the connection string.
-
-### 2. Configure Environment Variables
-1. Rename `.env.example` to `.env` (or just edit the generated `.env` file).
-2. Replace the `MONGO_URI` value with the connection string you copied from Atlas, inserting your username and password.
-   ```
-   MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/disease_prediction?retryWrites=true&w=majority
-   ```
-   *Note: Never hard-code these credentials in your source code!*
-
-### 3. Install Dependencies
-Make sure you have Python 3.8+ installed.
+### 1. Install Dependencies
+Ensure you have Python 3.8+ installed:
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+# Windows:
+venv\Scripts\activate
+# Linux / macOS:
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-### 4. Start the Application
+### 2. Configure Environment (`.env`)
+Create or edit `.env` in the root folder:
+```env
+SECRET_KEY=your_secret_key_here
+MONGO_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/disease_prediction?retryWrites=true&w=majority
+MAIL_USERNAME=your_email@gmail.com
+MAIL_PASSWORD=your_16_char_google_app_password
+```
+*(If `MONGO_URI` is omitted or unreachable, the system automatically uses the local mock database with existing accounts).*
+
+### 3. Check Database Connection & Users
+Inspect registered users and recent prediction records anytime:
+```bash
+python check_db.py
+```
+
+### 4. Run the Application
+Launch the server:
+```bash
+python run.py
+```
+Or alternatively:
 ```bash
 python app.py
 ```
-The application will start on `http://localhost:5000`.
+Open **`http://localhost:5000`** in your browser.
 
-### 5. Using the Application
-1. Open `http://localhost:5000` in your browser.
-2. Register a new user account.
-3. Log in and go to "New Prediction".
-4. Fill out the patient vitals and symptoms and click Predict.
-5. View the prediction results, SHAP explanation, and download the PDF report!
+### 5. Run Automated Tests
+```bash
+pytest tests/ -v
+```
+All 11 test suites validate pages, API validation, session security, and OTP password recovery.

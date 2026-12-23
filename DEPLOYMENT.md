@@ -46,6 +46,10 @@ git push origin main
 Go to your Vercel Project Settings -> **Environment Variables**:
 - `SECRET_KEY`: (e.g. `your-random-secret-key-12345`)
 - `MONGO_URI`: `mongodb+srv://<username>:<password>@cluster0.mongodb.net/disease_prediction?retryWrites=true&w=majority`
+- `MAIL_USERNAME`: email account used to send password recovery messages
+- `MAIL_PASSWORD`: email provider's SMTP/App Password
+- `MAIL_SERVER`: SMTP host (defaults to `smtp.gmail.com`)
+- `MAIL_PORT`: SMTP port (defaults to `587`)
 
 ### Step 3: Trigger Redeployment
 In the Vercel dashboard, click **Redeploy** on the latest deployment (or run `vercel --prod` in your terminal).
@@ -71,6 +75,10 @@ Ensure your repository is pushed to GitHub.
 5. Add Environment Variables under **Advanced**:
    - `SECRET_KEY`: `your-secure-secret-key`
    - `MONGO_URI`: `your-mongodb-atlas-connection-string`
+   - `MAIL_USERNAME`: email account used to send password recovery messages
+   - `MAIL_PASSWORD`: email provider's SMTP/App Password
+   - `MAIL_SERVER`: SMTP host (defaults to `smtp.gmail.com`)
+   - `MAIL_PORT`: SMTP port (defaults to `587`)
 6. Click **Deploy Web Service**.
 
 ---

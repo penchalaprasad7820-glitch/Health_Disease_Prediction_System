@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card card-interactive shadow-lg animate-fade-up">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-3">
+                    <div class="feature-icon-wrapper animate-float">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                </div>
+                <h2 class="text-center mb-1 fw-bold">Create Account</h2>
+                <p class="text-center text-muted small mb-4">Join MediPredict AI for clinical diagnostics</p>
+                <div id="alert-container"></div>
+                <form id="register-form">
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold">Full Name or Handle</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="username" placeholder="Dr. John Doe" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" placeholder="john.doe@example.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label fw-semibold">Mobile Phone Number <small class="text-muted fw-normal">(Optional, for SMS OTP recovery)</small></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-telephone"></i></span>
+                            <input type="tel" class="form-control" id="phone" placeholder="+1234567890">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-key"></i></span>
+                            <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent text-muted"><i class="bi bi-shield-check"></i></span>
+                            <input type="password" class="form-control" id="confirm_password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-semibold">Account Role</label>
+                        <select class="form-select" id="role">
+                            <option value="User">Patient / General User</option>
+                            <option value="Doctor">Doctor / Clinical Specialist</option>
+                        </select>
+                    </div>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg btn-shimmer fw-semibold">
+                            <i class="bi bi-person-check-fill me-2"></i>Complete Registration
+                        </button>
+                    </div>
+                </form>
+                <div class="text-center mt-4 pt-2 border-top border-secondary border-opacity-10">
+                    <p class="mb-0 text-muted small">Already have an account? <a href="{{ url_for('login_page') }}" class="fw-bold">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
